@@ -1,27 +1,59 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using CMS.Data;
+using Microsoft.Data.SqlClient;
 using CMS.Data.Entities;
 
 namespace CMS.Backend.Controllers
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class OrderController : ControllerBase
+    public class OrderController : Controller
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IConfiguration _configuration;
 
-        public OrderController(ApplicationDbContext context)
+        public OrderController(IConfiguration configuration)
         {
-            _context = context;
+            _configuration = configuration;
         }
 
-        // GET: api/order
-        [HttpGet]
-        public async Task<ActionResult<IEnumerable<Order>>> GetOrders()
+        public IActionResult Index()
         {
-            // Lấy danh sách đơn hàng từ bảng Orders trong DB của bạn
-            return await _context.Orders.ToListAsync();
+            List<Order> list = new List<Order>();
+
+            string connectionString =
+                _configuration.GetConnectionString("DefaultConnection");
+
+            using (SqlConnection conn =
+                new SqlConnection(connectionString))
+            {
+                conn.Open();
+
+                string sql = "SELECT * FROM Orders";
+
+                SqlCommand cmd = new SqlCommand(sql, conn);
+
+                SqlDataReader reader = cmd.ExecuteReader();
+
+                while (reader.Read())
+                {
+                    Order item = new Order
+                    {
+                        Id = Convert.ToInt32(reader["Id"]),
+
+                        OrderDate =
+                            Convert.ToDateTime(reader["OrderDate"]),
+
+                        CustomerId =
+                            Convert.ToInt32(reader["CustomerId"]),
+
+                        Status =
+                            Convert.ToInt32(reader["Status"]),
+
+                        Notes = reader["Notes"].ToString()
+                    };
+
+                    list.Add(item);
+                }
+            }
+
+            return View(list);
         }
     }
 }

@@ -1,27 +1,58 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using CMS.Data;
+using Microsoft.Data.SqlClient;
 using CMS.Data.Entities;
 
 namespace CMS.Backend.Controllers
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class CustomerController : ControllerBase
+    public class CustomerController : Controller
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IConfiguration _configuration;
 
-        public CustomerController(ApplicationDbContext context)
+        public CustomerController(IConfiguration configuration)
         {
-            _context = context;
+            _configuration = configuration;
         }
 
-        // GET: api/customer
-        [HttpGet]
-        public async Task<ActionResult<IEnumerable<Customer>>> GetCustomers()
+        public IActionResult Index()
         {
-            // Lấy danh sách khách hàng từ bảng Customers trong DB của bạn
-            return await _context.Customers.ToListAsync();
+            List<Customer> list = new List<Customer>();
+
+            string connectionString =
+                _configuration.GetConnectionString("DefaultConnection");
+
+            using (SqlConnection conn =
+                new SqlConnection(connectionString))
+            {
+                conn.Open();
+
+                string sql = "SELECT * FROM Customers";
+
+                SqlCommand cmd = new SqlCommand(sql, conn);
+
+                SqlDataReader reader = cmd.ExecuteReader();
+
+                while (reader.Read())
+                {
+                    Customer item = new Customer
+                    {
+                        Id = Convert.ToInt32(reader["Id"]),
+
+                        FullName = reader["FullName"].ToString(),
+
+                        Email = reader["Email"].ToString(),
+
+                        Phone = reader["Phone"].ToString(),
+
+                        Address = reader["Address"].ToString(),
+
+                        Password = reader["Password"].ToString()
+                    };
+
+                    list.Add(item);
+                }
+            }
+
+            return View(list);
         }
     }
 }

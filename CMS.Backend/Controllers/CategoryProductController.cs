@@ -1,33 +1,48 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using CMS.Data;
+using Microsoft.Data.SqlClient;
 using CMS.Data.Entities;
 
 namespace CMS.Backend.Controllers
 {
-    [Route("api/[controller]")] // Đường dẫn sẽ có chữ api ở trước
-    [ApiController]
-    public class CategoryProductController : ControllerBase
+    public class CategoryProductController : Controller
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IConfiguration _configuration;
 
-        public CategoryProductController(ApplicationDbContext context)
+        public CategoryProductController(IConfiguration configuration)
         {
-            _context = context;
+            _configuration = configuration;
         }
 
-        [HttpGet]
-        public async Task<ActionResult<IEnumerable<CategoryProduct>>> GetCategories()
+        public IActionResult Index()
         {
-            // Lấy dữ liệu từ bảng CategoriesProducts trong Database của bạn
-            return await _context.CategoriesProducts
-                                 .Select(c => new CategoryProduct
-                                 {
-                                     Id = c.Id,
-                                     Name = c.Name,
-                                     Description = c.Description
-                                 })
-                                 .ToListAsync();
+            List<CategoryProduct> list = new List<CategoryProduct>();
+
+            string connectionString = _configuration.GetConnectionString("DefaultConnection");
+
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                conn.Open();
+
+                string sql = "SELECT * FROM CategoriesProducts";
+
+                SqlCommand cmd = new SqlCommand(sql, conn);
+
+                SqlDataReader reader = cmd.ExecuteReader();
+
+                while (reader.Read())
+                {
+                    CategoryProduct item = new CategoryProduct
+                    {
+                        Id = Convert.ToInt32(reader["Id"]),
+                        Name = reader["Name"].ToString(),
+                        Description = reader["Description"].ToString()
+                    };
+
+                    list.Add(item);
+                }
+            }
+
+            return View(list);
         }
     }
 }
