@@ -2,9 +2,11 @@
 using Microsoft.EntityFrameworkCore; // Thêm dòng này để dùng các hàm mở rộng của EF Core (như ToListAsync nếu cần)
 using CMS.Data.Entities; // Kết nối tới các lớp thực thể dữ liệu
 using CMS.Data; // Bắt buộc có để nhận diện lớp ApplicationDbContext
+using Microsoft.AspNetCore.Authorization; // Cần thêm namespace này
 
 namespace CMS.Backend.Controllers
 {
+    [Authorize]
     public class CategoryController : Controller
     {
         private readonly ApplicationDbContext _context;
