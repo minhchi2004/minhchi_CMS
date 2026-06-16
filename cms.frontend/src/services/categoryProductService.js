@@ -7,7 +7,7 @@ const categoryProductService = {
      */
     getAllCategoryProducts: () => {
         // Đường dẫn định tuyến khớp chính xác với cấu trúc định tuyến [Route("api/[controller]")] của Backend
-        const url = '/categoriesproduct';
+        const url = '/CategoriesProduct';
         return axiosClient.get(url);
     }
 };
