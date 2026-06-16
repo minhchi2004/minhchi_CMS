@@ -1,27 +1,60 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using CMS.Data;
+using Microsoft.Data.SqlClient;
 using CMS.Data.Entities;
 
 namespace CMS.Backend.Controllers
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class OrderDetailController : ControllerBase
+    public class OrderDetailController : Controller
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IConfiguration _configuration;
 
-        public OrderDetailController(ApplicationDbContext context)
+        public OrderDetailController(IConfiguration configuration)
         {
-            _context = context;
+            _configuration = configuration;
         }
 
-        // GET: api/orderdetail
-        [HttpGet]
-        public async Task<ActionResult<IEnumerable<OrderDetail>>> GetOrderDetails()
+        public IActionResult Index()
         {
-            // Lấy danh sách chi tiết đơn hàng từ bảng OrderDetails trong DB
-            return await _context.OrderDetails.ToListAsync();
+            List<OrderDetail> list = new List<OrderDetail>();
+
+            string connectionString =
+                _configuration.GetConnectionString("DefaultConnection");
+
+            using (SqlConnection conn =
+                new SqlConnection(connectionString))
+            {
+                conn.Open();
+
+                string sql = "SELECT * FROM OrderDetails";
+
+                SqlCommand cmd = new SqlCommand(sql, conn);
+
+                SqlDataReader reader = cmd.ExecuteReader();
+
+                while (reader.Read())
+                {
+                    OrderDetail item = new OrderDetail
+                    {
+                        Id = Convert.ToInt32(reader["Id"]),
+
+                        OrderId =
+                            Convert.ToInt32(reader["OrderId"]),
+
+                        ProductId =
+                            Convert.ToInt32(reader["ProductId"]),
+
+                        Quantity =
+                            Convert.ToInt32(reader["Quantity"]),
+
+                        UnitPrice =
+                            Convert.ToDecimal(reader["UnitPrice"])
+                    };
+
+                    list.Add(item);
+                }
+            }
+
+            return View(list);
         }
     }
 }

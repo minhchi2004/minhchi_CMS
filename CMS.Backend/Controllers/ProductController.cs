@@ -1,27 +1,62 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using CMS.Data;
+using Microsoft.Data.SqlClient;
 using CMS.Data.Entities;
 
 namespace CMS.Backend.Controllers
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class ProductController : ControllerBase
+    public class ProductController : Controller
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IConfiguration _configuration;
 
-        public ProductController(ApplicationDbContext context)
+        public ProductController(IConfiguration configuration)
         {
-            _context = context;
+            _configuration = configuration;
         }
 
-        // GET: api/product
-        [HttpGet]
-        public async Task<ActionResult<IEnumerable<Product>>> GetProducts()
+        public IActionResult Index()
         {
-            // Lấy danh sách sản phẩm từ bảng Products trong DB của bạn
-            return await _context.Products.ToListAsync();
+            List<Product> list = new List<Product>();
+
+            string connectionString =
+                _configuration.GetConnectionString("DefaultConnection");
+
+            using (SqlConnection conn =
+                new SqlConnection(connectionString))
+            {
+                conn.Open();
+
+                string sql = "SELECT * FROM Products";
+
+                SqlCommand cmd = new SqlCommand(sql, conn);
+
+                SqlDataReader reader = cmd.ExecuteReader();
+
+                while (reader.Read())
+                {
+                    Product item = new Product
+                    {
+                        Id = Convert.ToInt32(reader["Id"]),
+
+                        Name = reader["Name"].ToString(),
+
+                        Description = reader["Description"].ToString(),
+
+                        Price = Convert.ToDecimal(reader["Price"]),
+
+                        StockQuantity =
+                            Convert.ToInt32(reader["StockQuantity"]),
+
+                        ImageUrl = reader["ImageUrl"].ToString(),
+
+                        CategoryProductId =
+                            Convert.ToInt32(reader["CategoryProductId"])
+                    };
+
+                    list.Add(item);
+                }
+            }
+
+            return View(list);
         }
     }
 }
