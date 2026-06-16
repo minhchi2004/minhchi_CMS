@@ -21,15 +21,17 @@ namespace CMS.Backend.Controllers
         public IActionResult GetAll()
         {
             // Lấy dữ liệu từ bảng Posts
-            var posts = _context.Posts
+            var posts = _context.CategoriesProducts
                 .OrderByDescending(p => p.Id) // Sắp xếp bài mới nhất lên đầu
                 .Select(p => new
                 {            // "Gọt tỉa" dữ liệu: chỉ lấy những trường cần thiết
                     p.Id,
-                    p.Title,
-                    p.ImageUrl,
-                    p.CreatedDate,
-                    CategoryName = p.Category.Name // Lấy tên danh mục thay vì chỉ lấy ID
+                    //p.Title,
+                    //p.ImageUrl, 
+                    //p.CreatedDate,
+                    p.Name,
+                    p.Description,
+                    //CategoryName = p.Category.Name // Lấy tên danh mục thay vì chỉ lấy ID
                 })
                 .ToList();
 
