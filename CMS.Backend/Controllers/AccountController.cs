@@ -46,7 +46,33 @@ public class AccountController : Controller
         ViewBag.Error = "Tên đăng nhập hoặc mật khẩu không đúng!";
         return View();
     }
+    [HttpPost]
+    public IActionResult Register(
+    string fullName,
+    string username,
+    string password)
+    {
+        var checkUser = _context.Users
+            .FirstOrDefault(x => x.Username == username);
 
+        if (checkUser != null)
+        {
+            return BadRequest("Tên đăng nhập đã tồn tại");
+        }
+
+        var user = new CMS.Data.Entities.User
+        {
+            FullName = fullName,
+            Username = username,
+            PasswordHash = password,
+            Role = "Customer"
+        };
+
+        _context.Users.Add(user);
+        _context.SaveChanges();
+
+        return Ok("Đăng ký thành công");
+    }
     // Hàm đăng xuất
     public async Task<IActionResult> Logout()
     {

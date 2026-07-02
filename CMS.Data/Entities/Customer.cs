@@ -15,7 +15,7 @@ namespace CMS.Data.Entities
         public int Id { get; set; }
 
         [Required]
-        public string FullName { get; set; }
+        public string FullName { get; set; } = string.Empty;
 
         [Required]
         [EmailAddress]

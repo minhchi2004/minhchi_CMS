@@ -1,73 +1,11 @@
-﻿//using Microsoft.AspNetCore.Mvc;
-//using CMS.Data.Entities; // Quan trọng: Phải có dòng này để dùng lớp Post
-//using Microsoft.EntityFrameworkCore;
-//using CMS.Data;
-
-//namespace CMS.Backend.Controllers
-//{
-//    public class PostController : Controller
-//    {
-//        // Hàm Index: Hiển thị danh sách bài viết mẫu
-//        public IActionResult Index(int? id)
-//        {
-//            // 1. Kiểm tra nếu không có id truyền vào
-//            if (id == null)
-//            {
-//                return BadRequest("Vui lòng cung cấp mã danh mục.");
-//            }
-
-//            // 2. Tạo dữ liệu giả (Mock Data) cho Bài viết
-//            var posts = new List<Post>
-//    {
-//        new Post
-//        {
-//            Id = 1,
-//            Title = "Lộ trình học ASP.NET Core cho người mới",
-//            Content = "Nội dung bài viết về lộ trình học .NET...",
-//            ImageUrl = "https://via.placeholder.com/150",
-//            CategoryId = 5,
-//            CreatedDate = DateTime.Now
-//        },
-
-//        new Post
-//        {
-//            Id = 2,
-//            Title = "ReactJS và WebAPI: Xu hướng Fullstack 2026",
-//            Content = "Nội dung bài viết về sự kết hợp React và API...",
-//            ImageUrl = "https://via.placeholder.com/150",
-//            CategoryId = 2,
-//            CreatedDate = DateTime.Now.AddDays(-1)
-//        },
-
-//        new Post
-//        {
-//            Id = 3,
-//            Title = "Hướng dẫn cài đặt môi trường Visual Studio",
-//            Content = "Các bước cài đặt công cụ cần thiết cho lập trình viên...",
-//            ImageUrl = "https://via.placeholder.com/150",
-//            CategoryId = 5,
-//            CreatedDate = DateTime.Now.AddDays(-2)
-//        }
-//    };
-
-//            // 3. Lọc theo CategoryId và sắp xếp mới nhất
-//            posts = posts
-//                .Where(p => p.CategoryId == id)
-//                .OrderByDescending(p => p.CreatedDate)
-//                .ToList();
-
-//            // 4. Gửi danh sách dữ liệu sang View
-//            return View(posts);
-//        }
-//    }
-//}
-using CMS.Data;
+﻿using CMS.Data;
 using CMS.Data.Entities; // Quan trọng: Phải có dòng này để dùng lớp Post
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization; // Cần thêm namespace này
-
+using Microsoft.AspNetCore.Http;
+using System.IO;
 
 namespace CMS.Backend.Controllers
 {
@@ -218,6 +156,41 @@ namespace CMS.Backend.Controllers
         }
 
 
+        [HttpPost]
+        public async Task<IActionResult> Upload(IFormFile upload)
+        {
+            if (upload == null || upload.Length == 0)
+            {
+                return Json(new
+                {
+                    uploaded = 0,
+                    error = new { message = "Không có file." }
+                });
+            }
 
+            string folder = Path.Combine(
+                Directory.GetCurrentDirectory(),
+                "wwwroot",
+                "uploads");
+
+            if (!Directory.Exists(folder))
+                Directory.CreateDirectory(folder);
+
+            string fileName = Guid.NewGuid().ToString() + Path.GetExtension(upload.FileName);
+
+            string filePath = Path.Combine(folder, fileName);
+
+            using (var stream = new FileStream(filePath, FileMode.Create))
+            {
+                await upload.CopyToAsync(stream);
+            }
+
+            return Json(new
+            {
+                uploaded = true,
+                url = "/uploads/" + fileName
+            });
+        }
     }
+
 }

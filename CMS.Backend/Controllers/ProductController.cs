@@ -34,7 +34,7 @@ namespace CMS.Backend.Controllers
                 while (reader.Read())
                 {
                     Product item = new Product
-                    {
+                     {
                         Id = Convert.ToInt32(reader["Id"]),
 
                         Name = reader["Name"].ToString(),

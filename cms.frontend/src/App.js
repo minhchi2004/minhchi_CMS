@@ -1,77 +1,69 @@
-﻿
+﻿import React from 'react';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import Home from './pages/home/index';
+import ProductDetail from './pages/home/ProductDetail';
+import Shop from './pages/home/Shop';
+import Blog from './pages/home/Blog';
+import Cart from './pages/home/Cart';
+import Checkout from './pages/home/Checkout';
+import Login from './pages/home/Login';
+import Register from './pages/home/Register';
+import Success from './pages/home/Success';
+import History from "./pages/History/History";
 
-//import React from 'react';
-//import CategoryList from './components/CategoryProductList';
-//import ProductList from './components/ProductList';
-//import PostList from './components/PostList'; // Nhớ thêm dòng import này để kích hoạt phần tin tức
-
-//function App() {
-//    return (
-//        <div className="container mt-5">
-//            <header className="pb-3 mb-4 border-bottom">
-//                <span className="fs-4 font-weight-bold text-dark">
-//                    👗 FASHION BOUTIQUE - THỜI TRANG CÔNG SỞ & DẠ HỘI
-//                </span>
-//            </header>
-
-//            {/* KHU VỰC 1: SHOPPING (Sản phẩm và Bộ lọc danh mục sản phẩm) */}
-//            <div className="row">
-//                <div className="col-md-4">
-//                    <CategoryList />
-//                </div>
-//                <div className="col-md-8">
-//                    <h4 className="mb-4 text-uppercase text-secondary font-weight-bold">Bộ sưu tập mới nhất</h4>
-//                    <ProductList />
-//                </div>
-//            </div>
-
-//            {/* KHU VỰC 2: BLOG & BLOG CATEGORIES (Tin tức thời trang công sở, dạ hội) */}
-//            <div className="row mt-5">
-//                <div className="col-12">
-//                    <PostList />
-//                </div>
-//            </div>
-//        </div>
-//    );
-//}
-
-//export default App;
-import React from 'react';
-import CategoryList from './components/CategoryProductList';
-import PostList from './components/PostList';
-import BlogCategoryList from './components/BlogCategoryList'; // 1. Import Component bài tập tự làm vào đây
-import './App.css';
+// Các trang khác (Shop, Cart, Checkout...) import t??ng t? khi phát tri?n ti?p
 
 function App() {
     return (
-        <div className="container mt-5">
-            <header className="pb-3 mb-4 border-bottom d-flex justify-content-between align-items-center">
-                <span className="fs-4 font-weight-bold text-dark text-uppercase">
-                    👗 Fashion Boutique - Hệ Thống Quản Trị Nội Dung & Bán Hàng
-                </span>
-                <span className="badge badge-success px-3 py-2">Học Phần Chuyên Đề ASP.NET + ReactJS</span>
-            </header>
+        <Router>
+            <div className="d-flex flex-column min-vh-100 bg-light" style={{ fontFamily: "'Segoe UI', Roboto, sans-serif" }}>
+                <main className="flex-grow-1">
+                    <Routes>
+                        <Route path="/" element={<Home />} />
 
-            <div className="row">
-                {/* CỘT TRÁI: CHỨA CÁC BỘ LỌC PHÂN LOẠI DỮ LIỆU */}
-                <div className="col-md-4">
-                    {/* Phân loại phục vụ thương mại điện tử (Đã làm ở buổi trước) */}
-                    <CategoryList />
+                        <Route
+                            path="/product/:id"
+                            element={<ProductDetail />}
+                        />
+                        {/* C?u hình các Route khác ? ?ây */}
+                        <Route path="*" element={
+                            <div className="container text-center py-5 my-5">
+                                <img src="https://cdn-icons-png.flaticon.com/512/580/580185.png" alt="404" className="mb-4" style={{ width: '100px', opacity: 0.6 }} />
+                                <h2 className="fw-bold text-secondary">404 - KHONG TIM THAY TRANG</h2>
+                                <p className="text-muted">???ng d?n b?n truy c?p không t?n t?i trên h? th?ng.</p>
+                                <a href="/" className="btn btn-dark btn-sm mt-2">Quay lại Trang Chủ</a>
+                            </div>
+                        } />
+                        <Route path="/shop" element={<Shop />} />
 
-                    {/* BÀI TẬP TỰ LÀM: Phân loại phục vụ quản trị nội dung tin tức blog */}
-                    <BlogCategoryList />
-                </div>
+                        <Route path="/blog" element={<Blog />} />
 
-                {/* CỘT PHẢI: CHỨA NỘI DUNG CHI TIẾT HIỂN THỊ CHÍNH */}
-                <div className="col-md-8">
-                    <PostList />
-                </div>
+                        <Route path="/cart" element={<Cart />} />
+                        <Route
+                            path="/checkout"
+                            element={<Checkout />}
+                        />
+
+                        <Route
+                            path="/login"
+                            element={<Login />}
+                        />
+
+                        <Route
+                            path="/register"
+                            element={<Register />}
+                        />
+                        <Route
+                            path="/success"
+                            element={<Success />}
+                        />
+                        <Route path="/history" element={<History />} />
+                    </Routes>
+
+
+                </main>
             </div>
-
-            <footer className="pt-3 mt-5 text-muted border-top text-center small">
-                <p>© 2026 - Đồ án thực hành phân tầng ASP.NET Core Web API kết hợp ReactJS Client-side</p>
-            </footer>
-        </div>
+        </Router>
     );
 }
 

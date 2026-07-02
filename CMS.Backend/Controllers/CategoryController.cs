@@ -17,7 +17,7 @@ namespace CMS.Backend.Controllers
             _context = context;
         }
 
-        // GET: /Category
+        // GET: /Category 
         public IActionResult Index()
         {
             // Lấy dữ liệu THẬT trực tiếp từ bảng Categories trong SQL Server
